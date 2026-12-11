@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Darshan4Casts – Accurate Weather Forecasts with login, alerts, hourly & multi-day forecast">
+  <meta name="author" content="Darshan">
+  <title>Darshan4Casts</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="d4c-styles.css">
+</head>
+<body>
+
+<!-- ─── LOGIN PAGE ─── -->
+<div id="login-page" class="page active">
+  <div class="login-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-icon">🌤️</span>
+      <h1>Darshan4Casts</h1>
+      <p>Your personal weather command centre</p>
+    </div>
+    <div class="tab-switcher">
+      <button class="tab-btn active" id="signin-tab" onclick="switchTab('signin')">Sign In</button>
+      <button class="tab-btn" id="signup-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Sign In Form -->
+    <div id="signin-form" class="auth-form">
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="handleLogin()">Sign In →</button>
+      <p class="demo-hint">Demo: any email + any password</p>
+    </div>
+
+    <!-- Sign Up Form -->
+    <div id="signup-form" class="auth-form hidden">
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Darshan">
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com">
+      </div>
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="handleSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MAIN APP PAGE ─── -->
+<div id="app-page" class="page">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-mini">🌤️ Darshan4Casts</span>
+      <span class="live-clock" id="clock"></span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="alert-bell" title="Temp Alerts" onclick="toggleAlertPanel()">
+        🔔 <span class="badge hidden" id="alert-count">0</span>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle Theme">🌙</button>
+      <div class="user-avatar" id="user-avatar">D</div>
+      <button class="icon-btn logout-btn" onclick="logout()" title="Logout">⎋</button>
+    </div>
+  </header>
+
+  <!-- Alert Panel -->
+  <div id="alert-panel" class="alert-panel hidden">
+    <div class="alert-panel-header">
+      <h3>🌡️ Temperature Alerts</h3>
+      <button onclick="toggleAlertPanel()">✕</button>
+    </div>
+    <div class="alert-panel-body">
+      <div class="alert-add-row">
+        <input type="text" id="alert-city-input" placeholder="City name">
+        <input type="number" id="alert-threshold" placeholder="Threshold °C" value="35">
+        <button onclick="addAlert()" class="btn-small">Add</button>
+      </div>
+      <div id="alert-list"></div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-bar-wrap">
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="city-input" placeholder="Search city…" autocomplete="off">
+      <button class="btn-small" onclick="searchCity()">Go</button>
+    </div>
+    <div id="search-suggestions" class="suggestions hidden"></div>
+  </div>
+
+  <!-- Current Weather Hero -->
+  <section class="hero-section" id="hero">
+    <div class="hero-left">
+      <div class="hero-city" id="hero-city">—</div>
+      <div class="hero-country" id="hero-country"></div>
+      <div class="hero-temp" id="hero-temp">—°</div>
+      <div class="hero-desc" id="hero-desc">Search a city to begin</div>
+      <div class="hero-meta">
+        <span id="hero-feels">Feels like —</span>
+        <span id="hero-wind">Wind —</span>
+        <span id="hero-uv">UV —</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-icon" id="hero-icon">🌤️</div>
+      <div class="mini-stats">
+        <div class="mini-stat"><span class="ms-label">Humidity</span><span class="ms-val" id="s-humidity">—</span></div>
+        <div class="mini-stat"><span class="ms-label">Pressure</span><span class="ms-val" id="s-pressure">—</span></div>
+        <div class="mini-stat"><span class="ms-label">Visibility</span><span class="ms-val" id="s-vis">—</span></div>
+        <div class="mini-stat"><span class="ms-label">Dew Point</span><span class="ms-val" id="s-dew">—</span></div>
+        <div class="mini-stat"><span class="ms-label">Sunrise</span><span class="ms-val" id="s-sunrise">—</span></div>
+        <div class="mini-stat"><span class="ms-label">Sunset</span><span class="ms-val" id="s-sunset">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Air Quality Bar -->
+  <section class="aqi-bar" id="aqi-bar" style="display:none">
+    <span class="aqi-label">Air Quality</span>
+    <div class="aqi-track"><div class="aqi-fill" id="aqi-fill"></div></div>
+    <span class="aqi-text" id="aqi-text">—</span>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs-row">
+    <button class="tab active" onclick="switchMainTab('hourly', this)">⏱ Hourly</button>
+    <button class="tab" onclick="switchMainTab('forecast', this)">📅 3-Day Forecast</button>
+    <button class="tab" onclick="switchMainTab('charts', this)">📈 Charts</button>
+    <button class="tab" onclick="switchMainTab('map', this)">🗺 Wind Map</button>
+  </div>
+
+  <!-- Hourly -->
+  <section id="tab-hourly" class="tab-content active">
+    <div class="hourly-scroll" id="hourly-scroll">
+      <div class="empty-state">Search a city to see hourly forecast</div>
+    </div>
+  </section>
+
+  <!-- 3-Day Forecast -->
+  <section id="tab-forecast" class="tab-content">
+    <div class="forecast-grid" id="forecast-grid">
+      <div class="empty-state">Search a city to see forecast</div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section id="tab-charts" class="tab-content">
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>Temperature (°C) <span class="chart-sub">7-day avg</span></h3>
+        <canvas id="tempChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Humidity (%) <span class="chart-sub">7-day avg</span></h3>
+        <canvas id="humidityChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Wind Speed (km/h) <span class="chart-sub">7-day avg</span></h3>
+        <canvas id="windChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Rain Chance (%) <span class="chart-sub">7-day avg</span></h3>
+        <canvas id="rainChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wind Map placeholder -->
+  <section id="tab-map" class="tab-content">
+    <div class="map-placeholder" id="map-placeholder">
+      <div id="map-embed-wrap"></div>
+    </div>
+  </section>
+
+  <!-- Saved Cities -->
+  <section class="saved-cities-section">
+    <h3 class="section-title">📌 Pinned Cities</h3>
+    <div class="saved-cities" id="saved-cities-wrap">
+      <button class="city-chip add-chip" onclick="pinCurrentCity()">+ Pin current</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <a href="https://github.com/darshan0062" target="_blank">GitHub</a>
+    <a href="https://www.instagram.com/__darshuu__06/" target="_blank">Instagram</a>
+    <a href="mailto:mdarshan6362@gmail.com">Email</a>
+    <span class="footer-copy">© 2025 Darshan4Casts</span>
+  </footer>
+</div>
+
+<!-- Toast -->
+<div id="toast-wrap"></div>
+
+<script src="d4c-script.js" defer></script>
+</body>
+</html>
